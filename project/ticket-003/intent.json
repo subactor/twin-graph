@@ -1,0 +1,82 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-003",
+  "summary": "Add read-only DockURI catalog manifest and conformance tests for twin-graph evaluate",
+  "workstream": "integration",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-003/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "operations/dockuri.json",
+    "tests/test_graph.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "8f6ca0f253706bd70016384f50d5f7f0ec5e9fd2",
+    "targetBranch": "main",
+    "outcome": "Publish a strict Draft 2020-12 closed read-only DockURI v1 catalog manifest (operations/dockuri.json) declaring proc://subactor-twin-graph/evaluate-graph/v1 and stdlib conformance tests validating manifest header, closed outputSchema, non-authority bounds, and live evaluate output.",
+    "nonGoals": [
+      "Modifying twin_graph runtime behavior or adding runtime dependencies",
+      "Granting execution, scheduling, or acceptance authority",
+      "Touching unrelated governance tickets such as ticket-002"
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 30,
+    "budgets": {
+      "maxImplementationFiles": 2,
+      "maxAffectedComponents": 2,
+      "maxPublicInterfaceChanges": 1,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Expose the existing pure offline twin_graph.__main__:evaluate function through a read-only wellmanifest.dockuri/manifest/v1 catalog with closed outputSchema and verify it with stdlib unittest assertions.",
+      "components": [
+        {
+          "name": "DockURI catalog manifest",
+          "paths": [
+            "operations/dockuri.json"
+          ]
+        },
+        {
+          "name": "Conformance tests",
+          "paths": [
+            "tests/test_graph.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "Add read-only catalog declaration proc://subactor-twin-graph/evaluate-graph/v1 in operations/dockuri.json."
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the commit to remove operations/dockuri.json and the DockURI conformance test class."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python -m unittest discover -s tests -v"
+        ],
+        "evidence": "Confirm all unit and DockURI conformance tests pass and CoTutorial repo-registry reports 1/1 closed outputSchema."
+      }
+    ]
+  }
+}
