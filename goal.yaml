@@ -10,7 +10,7 @@ governance:
     base_branch: main
     require_clean_governance: true
 project:
-  name: twin-graph
+  name: subactor-twin-graph
   type:
     - python
   description: Offline review of dependency graphs and supplied evidence.
@@ -29,5 +29,5 @@ strategies:
   python:
     test: python -m pytest tests/ -v
     build: python -m build
-    publish: twine upload --skip-existing dist/twin_graph-{version}*
+    publish: twine upload --skip-existing dist/subactor_twin_graph-{version}*
     publish_enabled: true

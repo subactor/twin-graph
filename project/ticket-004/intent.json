@@ -1,0 +1,125 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-004",
+  "summary": "Publish Twin Graph as subactor-twin-graph on PyPI",
+  "workstream": "integration",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-004/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    ".github/workflows/test.yml",
+    "MANIFEST.in",
+    "README.md",
+    "goal.yaml",
+    "pyproject.toml",
+    "tests/test_cli.py",
+    "twin_graph/__main__.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "placement": {
+    "home": "subactor",
+    "runtimeOwner": "subactor",
+    "shape": "runtime_service",
+    "adopt": [
+      "wellmanifest/new-project",
+      "wellmanifest/worktrees",
+      "wellmanifest/python",
+      "wellmanifest/semver"
+    ]
+  },
+  "delivery": {
+    "acceptedBaseSha": "2ee043acb0c6f62765f01af8d2a385541e2e4db6",
+    "targetBranch": "main",
+    "outcome": "Publish subactor-twin-graph 0.1.0 through Goal with the existing command and module.",
+    "nonGoals": [
+      "Changing the repository, CLI, imports, version, license or evaluation logic",
+      "Native integrations, execution or changes to Atlas"
+    ],
+    "complexity": "L",
+    "estimatedMinutes": 67,
+    "budgets": {
+      "maxImplementationFiles": 7,
+      "maxAffectedComponents": 3,
+      "maxPublicInterfaceChanges": 1,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Use subactor-twin-graph for project metadata and subactor_twin_graph for normalized distribution filenames. Keep the existing module, command and graph identifiers. Bundle the catalog manifest used by the source tests in the sdist.",
+      "components": [
+        {
+          "name": "Python distribution",
+          "paths": [
+            "pyproject.toml",
+            "goal.yaml",
+            "README.md",
+            "MANIFEST.in"
+          ]
+        },
+        {
+          "name": "Version display",
+          "paths": [
+            "twin_graph/__main__.py",
+            "tests/test_cli.py"
+          ]
+        },
+        {
+          "name": "Package verification",
+          "paths": [
+            ".github/workflows/test.yml"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "Install with pip install subactor-twin-graph."
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Withhold publication on any failed gate. Preserve published files and use a corrective version for any post-release change."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python -m unittest discover -s tests -v",
+          "python -m twin_graph examples/graph.json examples/snapshot.json"
+        ],
+        "evidence": "Check the PyPI metadata lookup and compare CLI and module output with the original example."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "python -m build",
+          "python -m twine check --strict dist/*"
+        ],
+        "evidence": "Install each artifact independently on Python 3.10 through 3.14. Confirm the Apache-2.0 text, package name and version. Run the test suite from the extracted sdist, including the DockURI manifest checks."
+      },
+      {
+        "criterion": "AC-03",
+        "commands": [
+          "./project/governance-check.sh",
+          "wellman check",
+          "goal -a --delivery-mode pull-request --no-publish"
+        ],
+        "evidence": "Require independent review and merge. Use Goal publish-only on the merged source and verify PyPI hashes, version and clean installation."
+      }
+    ]
+  }
+}

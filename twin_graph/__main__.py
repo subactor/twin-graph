@@ -113,7 +113,7 @@ class ShowVersion(argparse.Action):
         from importlib.metadata import PackageNotFoundError, version
 
         try:
-            installed = version("twin-graph")
+            installed = version("subactor-twin-graph")
         except PackageNotFoundError:
             installed = "unavailable"
 
@@ -122,7 +122,7 @@ class ShowVersion(argparse.Action):
         if (root / "pyproject.toml").is_file():
             artifacts = (
                 path
-                for path in (root / "dist").glob("twin_graph-*")
+                for path in (root / "dist").glob("subactor_twin_graph-*")
                 if path.name.endswith((".whl", ".tar.gz")) and path.is_file()
             )
             latest = max(

@@ -1,14 +1,17 @@
 """Regression tests for the shipped example, report and input reader."""
 
 import hashlib
+import io
 import json
 import subprocess
 import sys
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
+from unittest.mock import patch
 
-from twin_graph.__main__ import evaluate, read
+from twin_graph.__main__ import evaluate, main, read
 
 ROOT = Path(__file__).resolve().parents[1]
 EXAMPLES = ROOT / "examples"
@@ -29,6 +32,19 @@ class ReviewCLI(unittest.TestCase):
         self.assertIn(f"twin-graph {version} (source)", result.stdout)
         self.assertIn("Installed metadata:", result.stdout)
         self.assertIn("Latest local build:", result.stdout)
+
+    def test_version_looks_up_the_pypi_distribution(self):
+        output = io.StringIO()
+        with (
+            patch("importlib.metadata.version", return_value="1.2.3") as lookup,
+            patch.object(sys, "argv", ["twin-graph", "--version"]),
+            redirect_stdout(output),
+            self.assertRaises(SystemExit) as exit_info,
+        ):
+            main()
+        self.assertEqual(exit_info.exception.code, 0)
+        lookup.assert_called_once_with("subactor-twin-graph")
+        self.assertIn("Installed metadata: 1.2.3", output.getvalue().splitlines())
 
     def test_module_reproduces_reference_report_and_input_digests(self):
         result = subprocess.run(
