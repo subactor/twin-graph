@@ -1,0 +1,65 @@
+name: Python distribution
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: '3.10'
+      - name: Test the minimum supported Python
+        run: python -B -m unittest discover -s tests -v
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: '3.12'
+      - name: Build and verify both distributions
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -B -m unittest discover -s tests -v
+          python -m pip install build twine
+          python -m build
+          python -m twine check --strict dist/*
+          for artifact in "$PWD"/dist/*.whl "$PWD"/dist/*.tar.gz; do
+            sandbox=$(mktemp -d "$RUNNER_TEMP/twin-graph.XXXXXXXX")
+            python -m venv "$sandbox/venv"
+            "$sandbox/venv/bin/python" -m pip install --no-deps "$artifact"
+            (
+              cd "$sandbox"
+              examples="$GITHUB_WORKSPACE/examples"
+              venv/bin/twin-graph --version
+              venv/bin/twin-graph "$examples/graph.json" "$examples/snapshot.json" > report.json
+              venv/bin/python -I -m twin_graph "$examples/graph.json" "$examples/snapshot.json" > module.json
+              cmp "$examples/report.json" report.json
+              cmp report.json module.json
+              venv/bin/python -I - <<'PY'
+          import os
+          from importlib.metadata import distribution
+          from pathlib import Path
+          import twin_graph
+
+          root = Path(os.environ["GITHUB_WORKSPACE"])
+          package = distribution("twin-graph")
+          assert package.version == twin_graph.__version__ == (root / "VERSION").read_text().strip()
+          assert package.metadata["License-Expression"] == "Apache-2.0"
+          license_path = root / "LICENSE"
+          if license_path.is_file():
+              assert package.metadata["License-File"] == "LICENSE"
+              assert package.read_text("licenses/LICENSE") == license_path.read_text()
+          for source in (root / "twin_graph").glob("*.py"):
+              assert source.read_bytes() == Path(twin_graph.__file__).with_name(source.name).read_bytes()
+          PY
+            )
+          done
