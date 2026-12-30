@@ -39,7 +39,7 @@ jobs:
             (
               cd "$sandbox"
               examples="$GITHUB_WORKSPACE/examples"
-              venv/bin/twin-graph --version
+              venv/bin/twin-graph --version | grep -Fx "Installed metadata: $(cat "$GITHUB_WORKSPACE/VERSION")"
               venv/bin/twin-graph "$examples/graph.json" "$examples/snapshot.json" > report.json
               venv/bin/python -I -m twin_graph "$examples/graph.json" "$examples/snapshot.json" > module.json
               cmp "$examples/report.json" report.json
@@ -51,13 +51,12 @@ jobs:
           import twin_graph
 
           root = Path(os.environ["GITHUB_WORKSPACE"])
-          package = distribution("twin-graph")
+          package = distribution("subactor-twin-graph")
+          assert package.metadata["Name"] == "subactor-twin-graph"
           assert package.version == twin_graph.__version__ == (root / "VERSION").read_text().strip()
           assert package.metadata["License-Expression"] == "Apache-2.0"
-          license_path = root / "LICENSE"
-          if license_path.is_file():
-              assert package.metadata["License-File"] == "LICENSE"
-              assert package.read_text("licenses/LICENSE") == license_path.read_text()
+          assert package.metadata["License-File"] == "LICENSE"
+          assert package.read_text("licenses/LICENSE") == (root / "LICENSE").read_text()
           for source in (root / "twin_graph").glob("*.py"):
               assert source.read_bytes() == Path(twin_graph.__file__).with_name(source.name).read_bytes()
           PY

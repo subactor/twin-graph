@@ -8,8 +8,10 @@ The evaluator works offline. A PASS describes the supplied observations. It gran
 
 Python 3.10 or later is required. The evaluator uses only the Python standard library.
 
+The PyPI package `subactor-twin-graph` provides the `twin-graph` command and the `twin_graph` Python module.
+
 ```sh
-python -m pip install twin-graph
+python -m pip install subactor-twin-graph
 twin-graph --version
 twin-graph --help
 ```
