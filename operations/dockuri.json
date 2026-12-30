@@ -1,0 +1,130 @@
+{
+  "schema": "wellmanifest.dockuri/manifest/v1",
+  "app": "subactor-twin-graph",
+  "repository": "https://github.com/subactor/twin-graph",
+  "authority": "catalog_only_no_execution_grant",
+  "grants_execution_authority": false,
+  "operations": [
+    {
+      "id": "evaluate_graph",
+      "name": "evaluate_graph",
+      "uri": "proc://subactor-twin-graph/evaluate-graph/v1",
+      "desc": "Evaluate a dependency graph against an offline evidence snapshot and return a non-authoritative read-only assessment.",
+      "effects": ["pure"],
+      "runtimeRef": "twin_graph/__main__.py:evaluate",
+      "tags": ["twin-graph", "evidence", "graph", "advisory", "read-only"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["graph", "snapshot"],
+        "properties": {
+          "graph": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["graph_id", "revision", "nodes"],
+            "properties": {
+              "graph_id": {"type": "string", "minLength": 1},
+              "revision": {"type": "string", "minLength": 1},
+              "nodes": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 256,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["id", "label", "depends_on", "evidence_keys"],
+                  "properties": {
+                    "id": {"type": "string", "minLength": 1},
+                    "label": {"type": "string"},
+                    "depends_on": {
+                      "type": "array",
+                      "items": {"type": "string", "minLength": 1}
+                    },
+                    "evidence_keys": {
+                      "type": "array",
+                      "minItems": 1,
+                      "items": {"type": "string", "minLength": 1}
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "snapshot": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["graph_id", "revision", "evidence"],
+            "properties": {
+              "graph_id": {"type": "string", "minLength": 1},
+              "revision": {"type": "string", "minLength": 1},
+              "snapshot_id": {"type": ["string", "null"]},
+              "evidence": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string",
+                  "enum": ["PASS", "FAIL", "UNKNOWN"]
+                }
+              }
+            }
+          }
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema",
+          "graph_id",
+          "revision",
+          "snapshot_id",
+          "nodes",
+          "counts",
+          "authority",
+          "grants_execution_authority",
+          "acceptance_granted",
+          "note"
+        ],
+        "properties": {
+          "schema": {"type": "string", "const": "twin-graph.read-only-assessment/v1"},
+          "graph_id": {"type": "string", "minLength": 1},
+          "revision": {"type": "string", "minLength": 1},
+          "snapshot_id": {"type": ["string", "null"]},
+          "nodes": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["label", "assessment", "dependencies", "evidence"],
+              "properties": {
+                "label": {"type": "string"},
+                "assessment": {"type": "string", "enum": ["PASS", "FAIL", "UNKNOWN"]},
+                "dependencies": {
+                  "type": "object",
+                  "additionalProperties": {"type": "string", "enum": ["PASS", "FAIL", "UNKNOWN"]}
+                },
+                "evidence": {
+                  "type": "object",
+                  "additionalProperties": {"type": "string", "enum": ["PASS", "FAIL", "UNKNOWN"]}
+                }
+              }
+            }
+          },
+          "counts": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["FAIL", "PASS", "UNKNOWN"],
+            "properties": {
+              "FAIL": {"type": "integer", "minimum": 0},
+              "PASS": {"type": "integer", "minimum": 0},
+              "UNKNOWN": {"type": "integer", "minimum": 0}
+            }
+          },
+          "authority": {"type": "string", "const": "observation_only_no_execution_grant"},
+          "grants_execution_authority": {"type": "boolean", "const": false},
+          "acceptance_granted": {"type": "boolean", "const": false},
+          "note": {"type": "string", "minLength": 1}
+        }
+      }
+    }
+  ]
+}
