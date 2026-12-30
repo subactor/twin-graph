@@ -1,0 +1,38 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-001",
+  "summary": "Package and publish Twin Graph 0.1.0 for offline evidence review",
+  "workstream": "integration",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-001/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    ".github/workflows/test.yml",
+    ".governance/required-checks.json",
+    "CHANGELOG.md",
+    "MANIFEST.in",
+    "README.md",
+    "VERSION",
+    "examples/graph.json",
+    "examples/report.json",
+    "examples/snapshot.json",
+    "goal.yaml",
+    "pyproject.toml",
+    "tests/test_cli.py",
+    "tests/test_graph.py",
+    "twin_graph/__init__.py",
+    "twin_graph/__main__.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null
+}
