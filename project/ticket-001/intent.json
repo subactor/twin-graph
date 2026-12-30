@@ -34,5 +34,110 @@
   "stacks": [],
   "dependsOn": [],
   "conflictsWith": [],
-  "integrationTicket": null
+  "integrationTicket": null,
+  "placement": {
+    "home": "subactor",
+    "runtimeOwner": "subactor",
+    "shape": "runtime_service",
+    "adopt": [
+      "wellmanifest/new-project",
+      "wellmanifest/worktrees",
+      "wellmanifest/python",
+      "wellmanifest/semver"
+    ]
+  },
+  "delivery": {
+    "acceptedBaseSha": "bdbd94adb3752c160832f17b511e7e9ac35d547c",
+    "targetBranch": "main",
+    "outcome": "Publish the supplied Twin Graph 0.1.0 offline evaluator as subactor/twin-graph and as a verified Python wheel and source distribution using Goal.",
+    "nonGoals": [
+      "Changing Atlas r6.77 or other Twin products",
+      "Native integrations or external evidence collection",
+      "Task execution, scheduling, acceptance or authorization"
+    ],
+    "complexity": "L",
+    "estimatedMinutes": 90,
+    "budgets": {
+      "maxImplementationFiles": 15,
+      "maxAffectedComponents": 4,
+      "maxPublicInterfaceChanges": 1,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Keep the supplied Python evaluator and four-node example offline. Package only twin_graph as runtime code, with test fixtures included in the source distribution.",
+      "components": [
+        {
+          "name": "Python project and publishing",
+          "paths": [
+            "pyproject.toml",
+            "MANIFEST.in",
+            "goal.yaml",
+            "README.md",
+            "CHANGELOG.md",
+            "VERSION"
+          ]
+        },
+        {
+          "name": "review CLI",
+          "paths": [
+            "twin_graph/**"
+          ]
+        },
+        {
+          "name": "synthetic examples and regression tests",
+          "paths": [
+            "examples/**",
+            "tests/**"
+          ]
+        },
+        {
+          "name": "independent verification",
+          "paths": [
+            ".github/workflows/test.yml",
+            ".governance/required-checks.json"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "Install the twin-graph command with the same JSON output as python -m twin_graph."
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Withhold publication on any failed gate. Preserve published files and use a corrective version for any post-release change."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python -m unittest discover -s tests -v",
+          "python -m twin_graph examples/graph.json examples/snapshot.json"
+        ],
+        "evidence": "Compare the JSON with the supplied report, including both input hashes and false grant flags."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "python -m build",
+          "python -m twine check --strict dist/*"
+        ],
+        "evidence": "Install wheel and source separately, verify the package version and reproduce the report outside the source checkout."
+      },
+      {
+        "criterion": "AC-03",
+        "commands": [
+          "./project/governance-check.sh",
+          "wellman check",
+          "goal -a --delivery-mode pull-request --no-publish"
+        ],
+        "evidence": "Require independent review and merge. Use Goal publish-only on the merged source and verify PyPI hashes, version and clean installation."
+      }
+    ]
+  }
 }

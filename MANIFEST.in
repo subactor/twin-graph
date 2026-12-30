@@ -1,0 +1,3 @@
+include VERSION
+include examples/graph.json examples/snapshot.json examples/report.json
+include tests/test_graph.py tests/test_cli.py

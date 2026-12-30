@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "twin-graph"
+version = "0.1.0"
+description = "Review conditional dependency graphs against offline evidence snapshots"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+keywords = ["offline", "evidence", "dependency-graph", "review"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Utilities",
+]
+license = "Apache-2.0"
+
+[project.urls]
+Source = "https://github.com/subactor/twin-graph"
+Issues = "https://github.com/subactor/twin-graph/issues"
+
+[project.scripts]
+twin-graph = "twin_graph.__main__:main"
+
+[tool.setuptools]
+packages = ["twin_graph"]
+
+[tool.pytest.ini_options]
+addopts = "-p wellmanifest_governance"
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.wellmanifest]
+standard = "0.20.187"
+revision = "e7895913f0be893087defc5517ccdee5f36a7b0f"
+gate = "project/governance-check.sh"

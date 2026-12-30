@@ -1,0 +1,58 @@
+{
+  "acceptance_granted": false,
+  "authority": "observation_only_no_execution_grant",
+  "counts": {
+    "FAIL": 1,
+    "PASS": 2,
+    "UNKNOWN": 1
+  },
+  "grants_execution_authority": false,
+  "graph_id": "fictional-catalogue",
+  "graph_sha256": "2ca148a457a606b248ccadff96fba234679bfcc008d52317d64bacba5994abfc",
+  "nodes": {
+    "draft": {
+      "assessment": "PASS",
+      "dependencies": {},
+      "evidence": {
+        "draft_exists": "PASS"
+      },
+      "label": "Draft editorial catalogue"
+    },
+    "print": {
+      "assessment": "FAIL",
+      "dependencies": {
+        "quality": "PASS"
+      },
+      "evidence": {
+        "print_proof": "FAIL"
+      },
+      "label": "Print option proof"
+    },
+    "quality": {
+      "assessment": "PASS",
+      "dependencies": {
+        "draft": "PASS"
+      },
+      "evidence": {
+        "copy_reviewed": "PASS",
+        "images_reviewed": "PASS"
+      },
+      "label": "Editorial completeness assessment"
+    },
+    "web": {
+      "assessment": "UNKNOWN",
+      "dependencies": {
+        "quality": "PASS"
+      },
+      "evidence": {
+        "web_proof": "UNKNOWN"
+      },
+      "label": "Web option proof"
+    }
+  },
+  "note": "Assessment of supplied observations, not proof or a grant. No scheduler, routing, execution, or system mutation.",
+  "revision": "1",
+  "schema": "twin-graph.read-only-assessment/v1",
+  "snapshot_id": "fictional-001",
+  "snapshot_sha256": "c7655e7a8c25d694b6fcba608afee8ff2e5fed49d10df4be4237dcd6dc2250d3"
+}
