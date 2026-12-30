@@ -14,6 +14,10 @@ covers packaging, documentation, tests, independent review and publication
 through Goal. Keep the GitHub repository, evaluation rules, CLI, Python
 module, Apache-2.0 license and version 0.1.0 unchanged.
 
+Include the catalog manifest required by the source tests added in
+[PR #3](https://github.com/subactor/twin-graph/pull/3). Test the extracted
+source distribution independently of the checkout.
+
 ## Acceptance criteria
 
 - [x] AC-01 Install `subactor-twin-graph` and verify both `twin-graph` and `python -m twin_graph`.

@@ -13,6 +13,7 @@
     "TODO.md",
     "project/TICKETS.md",
     ".github/workflows/test.yml",
+    "MANIFEST.in",
     "README.md",
     "goal.yaml",
     "pyproject.toml",
@@ -38,7 +39,7 @@
     ]
   },
   "delivery": {
-    "acceptedBaseSha": "291fcc1b607dc5605d95a80fccaf7e5779491636",
+    "acceptedBaseSha": "2ee043acb0c6f62765f01af8d2a385541e2e4db6",
     "targetBranch": "main",
     "outcome": "Publish subactor-twin-graph 0.1.0 through Goal with the existing command and module.",
     "nonGoals": [
@@ -48,21 +49,22 @@
     "complexity": "L",
     "estimatedMinutes": 67,
     "budgets": {
-      "maxImplementationFiles": 6,
+      "maxImplementationFiles": 7,
       "maxAffectedComponents": 3,
       "maxPublicInterfaceChanges": 1,
       "maxRuntimeDependencies": 0
     },
     "architecture": {
       "status": "accepted",
-      "decision": "Use subactor-twin-graph for project metadata and subactor_twin_graph for normalized distribution filenames. Keep the existing module, command and graph identifiers.",
+      "decision": "Use subactor-twin-graph for project metadata and subactor_twin_graph for normalized distribution filenames. Keep the existing module, command and graph identifiers. Bundle the catalog manifest used by the source tests in the sdist.",
       "components": [
         {
           "name": "Python distribution",
           "paths": [
             "pyproject.toml",
             "goal.yaml",
-            "README.md"
+            "README.md",
+            "MANIFEST.in"
           ]
         },
         {
@@ -107,7 +109,7 @@
           "python -m build",
           "python -m twine check --strict dist/*"
         ],
-        "evidence": "Install each artifact independently on Python 3.10 through 3.14. Confirm the Apache-2.0 text, package name and version."
+        "evidence": "Install each artifact independently on Python 3.10 through 3.14. Confirm the Apache-2.0 text, package name and version. Run the test suite from the extracted sdist, including the DockURI manifest checks."
       },
       {
         "criterion": "AC-03",

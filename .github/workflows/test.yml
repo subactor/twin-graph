@@ -32,6 +32,10 @@ jobs:
           python -m pip install build twine
           python -m build
           python -m twine check --strict dist/*
+          source_dir=$(mktemp -d "$RUNNER_TEMP/twin-graph-source.XXXXXXXX")
+          tar -xzf dist/*.tar.gz -C "$source_dir" --strip-components=1
+          cmp operations/dockuri.json "$source_dir/operations/dockuri.json"
+          (cd "$source_dir" && python -B -m unittest discover -s tests -v)
           for artifact in "$PWD"/dist/*.whl "$PWD"/dist/*.tar.gz; do
             sandbox=$(mktemp -d "$RUNNER_TEMP/twin-graph.XXXXXXXX")
             python -m venv "$sandbox/venv"
